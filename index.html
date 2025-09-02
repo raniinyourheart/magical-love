@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultra Magical Web</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body {
+    overflow-x: hidden;
+    margin:0;
+    height:100vh;
+    position: relative;
+    background: linear-gradient(270deg, #a855f7, #ec4899, #3b82f6);
+    background-size: 600% 600%;
+    animation: gradientShift 20s ease infinite;
+  }
+  @keyframes gradientShift {
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+  }
+  .falling {
+    position: absolute;
+    pointer-events: none;
+    user-select: none;
+  }
+  .floating-text {
+    position: absolute;
+    color: white;
+    font-size: 1.5rem;
+    animation: floatUp 2s ease-out forwards;
+    pointer-events: none;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-100px); }
+  }
+  .sparkle {
+    position: absolute;
+    width: 3px; height: 3px;
+    background: white;
+    border-radius: 50%;
+    opacity: 0.8;
+    animation: sparkleAnim 2s infinite;
+  }
+  @keyframes sparkleAnim {
+    0% { transform: scale(0); opacity: 0.8; }
+    50% { transform: scale(1.5); opacity: 1; }
+    100% { transform: scale(0); opacity: 0; }
+  }
+  .pulse {
+    animation: pulseAnim 1s ease infinite;
+  }
+  @keyframes pulseAnim {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+  .blink {
+    animation: blinkAnim 0.5s step-start infinite;
+  }
+  @keyframes blinkAnim {
+    50% { opacity: 0.5; }
+  }
+  #textDisplay {
+    font-size: 2rem;
+    color: white;
+    text-align: center;
+    margin-top: 20px;
+    min-height: 3rem;
+    position: relative;
+  }
+</style>
+</head>
+<body class="flex items-center justify-center">
+
+<!-- halaman start -->
+<div id="startPage" class="flex flex-col items-center justify-center">
+  <div class="bg-white p-10 rounded-3xl shadow-lg text-center">
+    <h1 class="text-3xl mb-6">Selamat datang!</h1>
+    <button id="startBtn" class="bg-pink-500 hover:bg-pink-600 text-white px-6 py-3 rounded-full">Start</button>
+  </div>
+</div>
+
+<!-- halaman tombol -->
+<div id="buttonPage" class="hidden flex flex-col items-center justify-center h-screen space-y-6">
+  <div class="flex space-x-6">
+    <button id="btn1" class="bg-red-400 text-white w-32 h-32 rounded-2xl flex items-center justify-center text-xl"></button>
+    <button id="btn2" class="bg-yellow-400 text-white w-32 h-32 rounded-2xl flex items-center justify-center text-xl"></button>
+  </div>
+  <div id="textDisplay"></div>
+</div>
+
+<script>
+const startBtn = document.getElementById('startBtn');
+const startPage = document.getElementById('startPage');
+const buttonPage = document.getElementById('buttonPage');
+const btn1 = document.getElementById('btn1');
+const btn2 = document.getElementById('btn2');
+const textDisplay = document.getElementById('textDisplay');
+
+// start
+startBtn.addEventListener('click', () => {
+  startPage.classList.add('hidden');
+  buttonPage.classList.remove('hidden');
+});
+
+// falling element
+function createFalling(text, color, speed) {
+  const span = document.createElement('span');
+  span.className = 'falling';
+  span.innerText = text;
+  span.style.left = Math.random() * window.innerWidth + 'px';
+  span.style.fontSize = (16 + Math.random()*20) + 'px';
+  span.style.color = color;
+  span.style.transform = `rotate(${Math.random()*360}deg) scale(${0.5+Math.random()})`;
+  span.style.transition = `transform ${speed}s linear`;
+  document.body.appendChild(span);
+  let pos = -50;
+  const anim = setInterval(()=>{
+    pos += 2;
+    span.style.transform += ` translateY(${pos}px)`;
+    if(pos>window.innerHeight){span.remove(); clearInterval(anim);}
+  }, speed*5);
+}
+
+// floating text
+function createFloatingText(text) {
+  const span = document.createElement('span');
+  span.className = 'floating-text';
+  span.innerText = text;
+  span.style.left = (window.innerWidth/2 - 50 + (Math.random()*100-50)) + 'px';
+  span.style.top = '50%';
+  document.body.appendChild(span);
+  setTimeout(() => { span.remove(); }, 2000);
+}
+
+// sparkle background
+function createSparkle() {
+  const span = document.createElement('span');
+  span.className = 'sparkle';
+  span.style.left = Math.random()*window.innerWidth + 'px';
+  span.style.top = Math.random()*window.innerHeight + 'px';
+  span.style.width = (2+Math.random()*3) + 'px';
+  span.style.height = (2+Math.random()*3) + 'px';
+  document.body.appendChild(span);
+  setTimeout(() => { span.remove(); }, 2000);
+}
+setInterval(createSparkle, 200);
+
+// tombol interaktif
+let intervalId1, intervalId2;
+
+btn1.addEventListener('click', () => {
+  btn1.innerText = 'Halo Cantik';
+  textDisplay.innerText = 'Halo Cantik 😘';
+  btn1.classList.add('pulse','blink');
+  btn2.classList.remove('pulse','blink');
+  btn1.style.backgroundColor = '#f87171';
+  btn2.style.backgroundColor = '#facc15';
+  clearInterval(intervalId2);
+  intervalId1 = setInterval(()=>createFalling('❤️','pink',4),150);
+  createFloatingText('Halo Cantik 😘');
+});
+
+btn2.addEventListener('click', () => {
+  btn2.innerText = 'I Love You';
+  textDisplay.innerText = 'I Love You 💖';
+  btn2.classList.add('pulse','blink');
+  btn1.classList.remove('pulse','blink');
+  btn2.style.backgroundColor = '#fde68a';
+  btn1.style.backgroundColor = '#f87171';
+  clearInterval(intervalId1);
+  intervalId2 = setInterval(()=>createFalling('🌟','yellow',4),150);
+  createFloatingText('I Love You 💖');
+});
+</script>
+
+</body>
+</html>
